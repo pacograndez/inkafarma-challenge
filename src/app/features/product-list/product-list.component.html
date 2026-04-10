@@ -1,0 +1,33 @@
+<main class="max-w-7xl mx-auto px-4 py-6">
+  <!-- Page Header -->
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-secondary mb-1">Productos destacados</h1>
+    <p class="text-sm text-text-muted">Encuentra los mejores productos para tu salud y bienestar</p>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      @for (i of skeletonItems; track i) {
+        <app-loading-skeleton type="card" />
+      }
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+    <app-error-state
+      [message]="error()!"
+      (retry)="loadProducts()"
+    />
+  }
+
+  <!-- Products Grid -->
+  @if (!loading() && !error() && products().length > 0) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      @for (product of products(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  }
+</main>

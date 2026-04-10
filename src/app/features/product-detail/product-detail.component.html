@@ -1,0 +1,217 @@
+<main class="max-w-7xl mx-auto px-4 pb-8">
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="py-4">
+      <div class="skeleton h-4 w-48 mb-6"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <app-loading-skeleton type="gallery" />
+        <app-loading-skeleton type="pdp-info" />
+      </div>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+    <app-error-state [message]="error()!" (retry)="loadProduct()" />
+  }
+
+  <!-- Product Detail -->
+  @if (!loading() && !error() && product()) {
+    <!-- Breadcrumbs -->
+    <app-breadcrumb [items]="breadcrumbs()" />
+
+    <article class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+      <!-- LEFT: Image Gallery -->
+      <section class="flex gap-3" aria-label="Galería de imágenes del producto">
+        <!-- Thumbnails -->
+        <div class="flex flex-col shrink-0 gap-2 overflow-x-auto custom-scrollbar pb-1">
+          @for (img of product()!.images; track img; let i = $index) {
+            <button
+              (click)="selectImage(i)"
+              class="w-16 h-16 md:w-20 md:h-20 rounded-lg border-2 overflow-hidden flex-shrink-0 transition-all p-1"
+              [class.border-primary]="selectedImageIndex() === i"
+              [class.border-border]="selectedImageIndex() !== i"
+              [class.opacity-60]="selectedImageIndex() !== i"
+              [attr.aria-label]="'Ver imagen ' + (i + 1)"
+            >
+              <img [src]="img" [alt]="'Vista ' + (i + 1) + ' de ' + product()!.name" class="w-full h-full object-contain" loading="lazy" />
+            </button>
+          }
+        </div>
+        <!-- Main Image -->
+        <div class="bg-surface-alt rounded-xl overflow-hidden aspect-square flex items-center justify-center p-6 border border-border">
+          <img
+            [src]="selectedImage()"
+            [alt]="product()!.name"
+            class="max-w-full max-h-full object-contain transition-transform duration-300"
+            itemprop="image"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      </section>
+
+      <!-- RIGHT: Product Info -->
+      <section class="space-y-4">
+        <!-- Unit + SKU -->
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-text-muted font-medium uppercase">{{ product()!.unitInfo }}</span>
+          <span class="text-sm text-text-muted">{{ product()!.sku }}</span>
+        </div>
+
+        <!-- Name -->
+        <h1 class="text-xl md:text-2xl font-bold text-secondary leading-tight" itemprop="name">
+          {{ product()!.name }}
+        </h1>
+
+        <!-- Prices -->
+        <div class="space-y-1 pt-2" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+          <meta itemprop="priceCurrency" content="PEN" />
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-text-muted">Precio regular</span>
+            <div class="flex items-center gap-x-1">
+              <span class="price-regular text-sm text-[#7E8BA7]!">{{ product()!.regularPrice | currencyPen }}</span>
+              <div class="w-8"></div>
+            </div>
+          </div>
+          @if (product()!.promoPrice) {
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-text-muted">Precio promocional</span>
+              <div class="flex items-center gap-x-1">
+                <span class="text-sm text-[#354159]!" itemprop="price" [attr.content]="product()!.promoPrice">
+                {{ product()!.promoPrice | currencyPen }}
+                </span>
+                <div class="w-8 relative">
+                  <img src="images/price-tag.png" />
+                  <span class="badge-discount text-[10px] absolute top-0 left-1/2 -translate-x-1/2">-{{ getDiscount() }}%</span>
+                </div>
+              </div>
+            </div>
+          }
+          @if (product()!.cardPrice) {
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-text-muted flex-1">Exclusivo con tarjeta</span>
+              <!-- @for (brand of product()!.cardBrands; track brand) {
+                <span class="text-[10px] bg-price-card/10 text-price-card px-1.5 py-0.5 rounded font-bold">{{ brand }}</span>
+              } -->
+              <div class="flex items-center gap-x-0.5 mr-8">
+                <img src="images/sip.svg" />
+                <img src="images/sip-2.svg" />
+              </div>
+              <div class="flex items-center gap-x-1">
+                <span class="price-card text-sm text-[#354159]!">{{ product()!.cardPrice | currencyPen }}</span>
+                <div class="w-8 relative">
+                  <img src="images/price-tag-2.png" />
+                  <span class="badge-discount text-[10px] absolute top-0 left-1/2 -translate-x-1/2">-{{ getCardDiscount() }}%</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Short Description -->
+        <div class="pt-2">
+          <ul class="space-y-2 text-sm text-[#7E8BA7]">
+            <li class="flex gap-2">
+              <span class="text-[#7E8BA7] mt-0.5">•</span>
+              <span>{{ product()!.shortDescription }}</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="text-primary mt-0.5">•</span>
+              <span>Es un medicamento que contiene paracetamol que funciona para evitar que los mensajes de dolor lleguen al cerebro, también actúa en el cerebro para reducir la fiebre. La fenilefrina es un descongestionante nasal y la clorfenamina pertenece a un gru...</span>
+            </li>
+          </ul>
+          <button class="text-[#1A8FF1] text-sm font-medium mt-2 hover:underline">Ver más</button>
+        </div>
+
+        <!-- Presentation -->
+        <div class="pt-2">
+          <span class="text-sm font-semibold text-secondary">Presentación: </span>
+          <span class="text-sm text-[#7E8BA7] font-medium">{{ selectedVariant()?.name }}</span>
+        </div>
+
+        <!-- Variant Selector -->
+        <div class="pt-1">
+          @for (variant of product()!.variants; track variant.id) {
+            <button
+              (click)="selectVariant(variant)"
+              class="w-full flex items-center gap-4 p-3 border-2 transition-all hover:shadow-sm first:rounded-t-2xl last:rounded-b-2xl"
+              [class.border-[#1A8FF1]]="selectedVariant()?.id === variant.id"
+              [class.border-border]="selectedVariant()?.id !== variant.id"
+              [attr.aria-pressed]="selectedVariant()?.id === variant.id"
+            >
+              <img [src]="variant.image" [alt]="variant.name" class="w-12 h-12 rounded-md object-contain border border-border" loading="lazy" />
+              <div class="flex-1 text-left">
+                <div class="font-semibold text-sm text-secondary">{{ variant.name }}</div>
+                <div class="text-sm text-text-muted">Desde {{ variant.price | currencyPen }}</div>
+              </div>
+              <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center"
+                [class.border-[#1A8FF1]]="selectedVariant()?.id === variant.id"
+                [class.border-border]="selectedVariant()?.id !== variant.id"
+              >
+                @if (selectedVariant()?.id === variant.id) {
+                  <div class="w-2.5 h-2.5 rounded-full bg-[#1A8FF1]"></div>
+                }
+              </div>
+            </button>
+          }
+        </div>
+
+        <!-- Add to Cart -->
+        <div class="flex items-center gap-3 pt-4">
+          <button
+            (click)="addToCart()"
+            class="btn-primary flex-1 text-base py-3.5 flex items-center justify-center gap-2"
+            id="pdp-add-to-cart"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
+            </svg>
+            Agregar al carrito
+          </button>
+          <button
+            class="w-12 h-12 rounded-full bg-[#EDF8F2] flex items-center justify-center text-[#17A15B] transition-all"
+            aria-label="Agregar a favoritos"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </button>
+        </div>
+
+        @if (addedToCart()) {
+          <div class="bg-primary-light text-primary text-sm font-medium py-2 px-4 rounded-lg text-center animate-fade-in">
+            ✓ Producto agregado al carrito
+          </div>
+        }
+      </section>
+    </article>
+
+    <!-- Accordions -->
+    <section class="mb-10" aria-label="Información adicional del producto">
+      <app-accordion title="Descripción larga" [defaultOpen]="true">
+        <p>{{ product()!.description }}</p>
+        <p class="mt-3 text-xs text-text-light italic">Este producto es distribuido por Inretail Pharma S.A. (Exp 30/03/2026)</p>
+      </app-accordion>
+      <app-accordion title="Composición">
+        {{ product()!.composition }}
+      </app-accordion>
+      <app-accordion title="Contraindicaciones">
+        {{ product()!.contraindications }}
+      </app-accordion>
+    </section>
+
+    <!-- Cross-sell: Related Products -->
+    @if (relatedProducts().length > 0) {
+      <section aria-label="Productos relacionados" class="mb-8">
+        <app-carousel title="Lo más buscado" [showMoreLink]="true">
+          @for (rp of relatedProducts(); track rp.id) {
+            <div class="min-w-[250px] max-w-[280px] shrink-0 snap-start">
+              <app-product-card [product]="rp" />
+            </div>
+          }
+        </app-carousel>
+      </section>
+    }
+  }
+</main>

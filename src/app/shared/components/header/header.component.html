@@ -1,0 +1,75 @@
+<!-- Top Banner -->
+<div class="bg-primary text-white text-center py-2 text-sm font-medium">
+  Es un hecho establecido hace demasiado tiempo que un lector.
+</div>
+
+<!-- Main Header -->
+<header class="bg-white shadow-sm sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4">
+    <!-- Logo + Search + Cart Row -->
+    <div class="flex items-center justify-between py-3 gap-4">
+      
+      <div class="flex items-center gap-x-12.5">
+        <!-- Logo -->
+      <a routerLink="/" class="shrink-0" aria-label="Inkafarma inicio">
+        <div class="flex items-center gap-1">
+          <img src="images/inkafarma-logo.svg" alt="" width="150" height="56"/>
+        </div>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="w-120">
+        <div class="relative">
+          <input
+            type="text"
+            placeholder="Busca una marca o producto"
+            class="w-full border border-border rounded-full py-2.5 px-5 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+            id="search-input"
+          />
+          <button
+            class="absolute right-1 top-1/2 -translate-y-1/2 bg-primary text-white rounded-full w-9 h-9 flex items-center justify-center hover:bg-primary-dark transition-colors"
+            aria-label="Buscar"
+            id="search-button"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- Cart -->
+      <a routerLink="/" class="relative flex items-center gap-2 text-secondary hover:text-primary transition-colors" id="cart-icon" aria-label="Carrito de compras">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
+        </svg>
+        @if (cartService.itemCount() > 0) {
+          <span class="absolute -top-2 -right-3 bg-primary text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-bounce-once">
+            {{ cartService.itemCount() }}
+          </span>
+        }
+        <span class="text-sm font-medium hidden md:inline">{{ cartService.itemCount() }}</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Category Navigation -->
+  <nav class="border-t border-border" aria-label="Categorías">
+    <div class="max-w-7xl mx-auto px-4">
+      <ul class="flex items-center gap-1 overflow-x-auto custom-scrollbar py-1 -mx-2">
+        @for (cat of categories; track cat) {
+          <li>
+            <a
+              routerLink="/"
+              class="block px-3 py-2 text-sm text-secondary hover:text-primary hover:bg-primary-light rounded-md transition-all whitespace-nowrap font-medium"
+            >
+              {{ cat }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </nav>
+</header>

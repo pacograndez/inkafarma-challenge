@@ -1,0 +1,42 @@
+<div class="relative">
+  <!-- Title Row -->
+  <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-3">
+      <h2 class="text-lg font-bold text-secondary">{{ title() }}</h2>
+      @if (showMoreLink()) {
+        <a href="#" class="text-primary text-sm font-medium hover:underline">Mostrar más</a>
+      }
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        (click)="scrollLeft()"
+        class="w-8 h-8 rounded-full border border-border flex items-center justify-center text-text-muted hover:border-primary hover:text-primary transition-all disabled:opacity-30"
+        [disabled]="atStart()"
+        aria-label="Anterior"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <button
+        (click)="scrollRight()"
+        class="w-8 h-8 rounded-full border border-primary bg-primary text-white flex items-center justify-center hover:bg-primary-dark transition-all disabled:opacity-30"
+        [disabled]="atEnd()"
+        aria-label="Siguiente"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Scrollable Container -->
+  <div
+    #scrollContainer
+    class="flex gap-4 overflow-x-auto custom-scrollbar scroll-smooth snap-x snap-mandatory pb-2 -mx-1 px-1"
+    (scroll)="onScroll()"
+  >
+    <ng-content />
+  </div>
+</div>
